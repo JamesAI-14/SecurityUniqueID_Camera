@@ -1,0 +1,17 @@
+# Virtual environment
+reid-env/
+
+# Database (contains personal tracking data)
+*.db
+
+# Downloaded model weights (too large for GitHub)
+*.pt
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# OS files
+.DS_Store
+Thumbs.db

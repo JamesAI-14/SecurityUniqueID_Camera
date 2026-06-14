@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F8F9FA;
+            color: #1a1a1a;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 220px;
+            height: 100vh;
+            background: #fff;
+            border-right: 1px solid #EBEBEB;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem 1rem;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: #111;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-icon svg {
+            width: 18px;
+            height: 18px;
+            stroke: white;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .logo-text {
+            font-size: 15px;
+            font-weight: 600;
+            color: #111;
+        }
+
+        .logo-sub {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: #bbb;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 0 0.5rem;
+            margin-bottom: 6px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 2px;
+            transition: all 0.15s;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        .nav-item:hover {
+            background: #F5F5F5;
+            color: #111;
+        }
+
+        .nav-item.active {
+            background: #111;
+            color: #fff;
+        }
+
+        .nav-item svg {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            flex-shrink: 0;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 1rem 0.5rem 0;
+            border-top: 1px solid #EBEBEB;
+        }
+
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #555;
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #22c55e;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        /* MAIN */
+        .main {
+            margin-left: 220px;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .page-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #111;
+        }
+
+        .page-sub {
+            font-size: 14px;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        /* STAT CARDS */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: #fff;
+            border: 1px solid #EBEBEB;
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 600;
+            color: #111;
+        }
+
+        .stat-hint {
+            font-size: 11px;
+            color: #bbb;
+            margin-top: 4px;
+        }
+
+        /* PERSON CARDS */
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 12px;
+        }
+
+        .person-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 2rem;
+        }
+
+        .person-card {
+            background: #fff;
+            border: 1px solid #EBEBEB;
+            border-radius: 12px;
+            padding: 1.25rem;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .person-card:hover {
+            border-color: #ccc;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .person-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #F0F0F0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 12px;
+        }
+
+        .person-id-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: #111;
+            margin-bottom: 4px;
+        }
+
+        .person-meta {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .person-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #F5F5F5;
+        }
+
+        .appear-count {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .appear-badge {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 20px;
+            background: #F0F0F0;
+            color: #555;
+            font-weight: 500;
+        }
+
+        /* SEARCH PAGE */
+        .search-wrap {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #EBEBEB;
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            background: #fff;
+            transition: border-color 0.15s;
+        }
+
+        .search-input:focus {
+            border-color: #111;
+        }
+
+        .search-btn {
+            padding: 12px 24px;
+            background: #111;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .search-btn:hover {
+            background: #333;
+        }
+
+        /* RESULT CARD */
+        .result-card {
+            background: #fff;
+            border: 1px solid #EBEBEB;
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: none;
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 1.25rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid #F5F5F5;
+        }
+
+        .result-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: #111;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .result-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: #111;
+        }
+
+        .result-sub {
+            font-size: 13px;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        .result-stats {
+            display: flex;
+            gap: 1.5rem;
+            margin-left: auto;
+        }
+
+        .result-stat {
+            text-align: right;
+        }
+
+        .result-stat-val {
+            font-size: 20px;
+            font-weight: 600;
+            color: #111;
+        }
+
+        .result-stat-label {
+            font-size: 11px;
+            color: #aaa;
+        }
+
+        /* TABLE */
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead th {
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 8px 12px;
+            border-bottom: 1px solid #F0F0F0;
+        }
+
+        tbody td {
+            padding: 12px;
+            border-bottom: 1px solid #F9F9F9;
+            color: #333;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover td {
+            background: #FAFAFA;
+        }
+
+        .conf-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .conf-text {
+            font-size: 13px;
+            font-weight: 500;
+            min-width: 36px;
+        }
+
+        .conf-bar {
+            flex: 1;
+            height: 4px;
+            background: #F0F0F0;
+            border-radius: 2px;
+        }
+
+        .conf-fill {
+            height: 4px;
+            border-radius: 2px;
+            background: #111;
+        }
+
+        .cam-tag {
+            display: inline-block;
+            font-size: 11px;
+            padding: 2px 8px;
+            background: #F5F5F5;
+            border-radius: 4px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        /* EMPTY / ERROR */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #aaa;
+        }
+
+        .empty-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        .empty-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: #888;
+            margin-bottom: 4px;
+        }
+
+        .empty-sub {
+            font-size: 13px;
+        }
+
+        .error-msg {
+            background: #FFF5F5;
+            border: 1px solid #FFE0E0;
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            color: #c0392b;
+            font-size: 14px;
+            display: none;
+            margin-bottom: 1rem;
+        }
+
+        /* CAMERA PAGE */
+        .camera-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 12px;
+        }
+
+        .camera-card {
+            background: #fff;
+            border: 1px solid #EBEBEB;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .camera-feed {
+            background: #1a1a1a;
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .camera-feed svg {
+            width: 40px;
+            height: 40px;
+            stroke: #444;
+            fill: none;
+            stroke-width: 1.5;
+        }
+
+        .camera-overlay {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .camera-status {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(0, 0, 0, 0.6);
+            color: #22c55e;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+
+        .camera-info {
+            padding: 1rem 1.25rem;
+        }
+
+        .camera-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #111;
+            margin-bottom: 4px;
+        }
+
+        .camera-detail {
+            font-size: 12px;
+            color: #888;
+        }
+
+        /* LOADING */
+        .loading {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #aaa;
+            font-size: 14px;
+            padding: 1rem 0;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #eee;
+            border-top-color: #111;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">
+                <svg viewBox="0 0 24 24">
+                    <path
+                        d="M15 10l4.553-2.277A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" />
+                </svg>
+            </div>
+            <div>
+                <div class="logo-text">SecureTrack</div>
+                <div class="logo-sub">Person Re-ID</div>
+            </div>
+        </div>
+
+        <div class="nav-label">Menu</div>
+
+        <button class="nav-item active" onclick="showPage('overview', this)">
+            <svg viewBox="0 0 24 24">
+                <rect x="3" y="3" width="7" height="7" />
+                <rect x="14" y="3" width="7" height="7" />
+                <rect x="3" y="14" width="7" height="7" />
+                <rect x="14" y="14" width="7" height="7" />
+            </svg>
+            Overview
+        </button>
+
+        <button class="nav-item" onclick="showPage('cameras', this)">
+            <svg viewBox="0 0 24 24">
+                <path
+                    d="M15 10l4.553-2.277A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" />
+            </svg>
+            Cameras
+        </button>
+
+        <button class="nav-item" onclick="showPage('search', this)">
+            <svg viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
+            </svg>
+            Search Person
+        </button>
+
+        <button class="nav-item" onclick="showPage('history', this)">
+            <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 6v6l4 2" />
+            </svg>
+            History
+        </button>
+
+        <div class="sidebar-bottom">
+            <div class="live-badge">
+                <div class="live-dot"></div>
+                System active
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <!-- OVERVIEW PAGE -->
+        <div class="page active" id="page-overview">
+            <div class="page-header">
+                <div class="page-title">Overview</div>
+                <div class="page-sub">All tracked persons and system status</div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-label">People tracked</div>
+                    <div class="stat-value" id="ov-persons">—</div>
+                    <div class="stat-hint">Unique IDs assigned</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total detections</div>
+                    <div class="stat-value" id="ov-detections">—</div>
+                    <div class="stat-hint">Across all cameras</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Active cameras</div>
+                    <div class="stat-value">1</div>
+                    <div class="stat-hint">CAM-A online</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">System status</div>
+                    <div class="stat-value" style="font-size:18px; color:#22c55e;">Online</div>
+                    <div class="stat-hint">All systems running</div>
+                </div>
+            </div>
+
+            <div class="section-title">Tracked persons — click to view details</div>
+            <div class="person-grid" id="person-grid">
+                <div class="loading">
+                    <div class="spinner"></div> Loading persons...
+                </div>
+            </div>
+        </div>
+
+        <!-- CAMERAS PAGE -->
+        <div class="page" id="page-cameras">
+            <div class="page-header">
+                <div class="page-title">Cameras</div>
+                <div class="page-sub">Live feed status and locations</div>
+            </div>
+            <div class="camera-grid">
+                <div class="camera-card">
+                    <div class="camera-feed">
+                        <svg viewBox="0 0 24 24">
+                            <path
+                                d="M15 10l4.553-2.277A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" />
+                        </svg>
+                        <div class="camera-overlay">CAM-A</div>
+                        <div class="camera-status">
+                            <div class="live-dot"></div> Live
+                        </div>
+                    </div>
+                    <div class="camera-info">
+                        <div class="camera-name">Camera A — Entrance</div>
+                        <div class="camera-detail">Webcam · Resolution 640×480 · 30fps</div>
+                    </div>
+                </div>
+                <div class="camera-card">
+                    <div class="camera-feed" style="background:#111;">
+                        <svg viewBox="0 0 24 24">
+                            <path
+                                d="M15 10l4.553-2.277A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" />
+                        </svg>
+                        <div class="camera-overlay">CAM-B</div>
+                        <div class="camera-status" style="color:#888;">
+                            <div style="width:7px;height:7px;border-radius:50%;background:#555;"></div> Offline
+                        </div>
+                    </div>
+                    <div class="camera-info">
+                        <div class="camera-name">Camera B — Lobby</div>
+                        <div class="camera-detail">Not connected · Add a second camera to enable</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEARCH PAGE -->
+        <div class="page" id="page-search">
+            <div class="page-header">
+                <div class="page-title">Search Person</div>
+                <div class="page-sub">Enter a person ID to view all their appearances</div>
+            </div>
+
+            <div class="search-wrap">
+                <input class="search-input" id="search-input" type="text" placeholder="Enter person ID — e.g. P-001" />
+                <button class="search-btn" onclick="searchPerson()">Search</button>
+            </div>
+
+            <div class="error-msg" id="search-error">No person found with that ID. Make sure the tracking system is
+                running and try again.</div>
+
+            <div class="result-card" id="result-card">
+                <div class="result-header">
+                    <div class="result-avatar" id="res-avatar">—</div>
+                    <div>
+                        <div class="result-name" id="res-name">—</div>
+                        <div class="result-sub" id="res-sub">—</div>
+                    </div>
+                    <div class="result-stats">
+                        <div class="result-stat">
+                            <div class="result-stat-val" id="res-count">—</div>
+                            <div class="result-stat-label">Appearances</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Camera</th>
+                                <th>Confidence</th>
+                                <th>Date & Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="res-rows"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- HISTORY PAGE -->
+        <div class="page" id="page-history">
+            <div class="page-header">
+                <div class="page-title">Detection History</div>
+                <div class="page-sub">All recent detections across all cameras</div>
+            </div>
+            <div class="result-card" style="display:block;" id="history-card">
+                <div class="loading">
+                    <div class="spinner"></div> Loading history...
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const API = "http://127.0.0.1:8000";
+
+        function showPage(name, btn) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('page-' + name).classList.add('active');
+            btn.classList.add('active');
+            if (name === 'history') loadHistory();
+        }
+
+        const colors = ['#E8F4FD', '#E8F8F0', '#FFF3E8', '#F3E8FF', '#FFE8E8', '#E8FFF3'];
+        const textColors = ['#1565C0', '#2E7D32', '#E65100', '#6A1B9A', '#C62828', '#00695C'];
+
+        function getColor(id) {
+            const n = parseInt(id.replace('P-', '')) % colors.length;
+            return { bg: colors[n], text: textColors[n] };
+        }
+
+        async function loadOverview() {
+            try {
+                const res = await fetch(`${API}/all`);
+                const data = await res.json();
+                const ids = data.tracked_persons;
+
+                document.getElementById('ov-persons').textContent = ids.length;
+
+                let total = 0;
+                const cards = [];
+
+                for (const id of ids) {
+                    const r = await fetch(`${API}/person/${id}`);
+                    const d = await r.json();
+                    total += d.total_appearances;
+                    const last = d.detections[0];
+                    const c = getColor(id);
+                    cards.push(`
+          <div class="person-card" onclick="goSearch('${id}')">
+            <div class="person-avatar" style="background:${c.bg}; color:${c.text};">${id.replace('P-', 'P')}</div>
+            <div class="person-id-text">${id}</div>
+            <div class="person-meta">Last seen ${last.camera}</div>
+            <div class="person-footer">
+              <span class="appear-count">${last.timestamp.split(' ')[1]}</span>
+              <span class="appear-badge">${d.total_appearances} detections</span>
+            </div>
+          </div>
+        `);
+                }
+
+                document.getElementById('ov-detections').textContent = total;
+                document.getElementById('person-grid').innerHTML = cards.length
+                    ? cards.join('')
+                    : `<div class="empty-state"><div class="empty-icon">👤</div><div class="empty-title">No persons tracked yet</div><div class="empty-sub">Start track.py to begin detecting people</div></div>`;
+            } catch (e) {
+                document.getElementById('person-grid').innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-title">Cannot connect to API</div><div class="empty-sub">Make sure uvicorn is running on port 8000</div></div>`;
+            }
+        }
+
+        function goSearch(id) {
+            document.querySelectorAll('.nav-item')[2].click();
+            document.getElementById('search-input').value = id;
+            searchPerson();
+        }
+
+        async function searchPerson() {
+            const raw = document.getElementById('search-input').value.trim();
+            if (!raw) return;
+            const pid = raw.toUpperCase().replace(/^P?-?(\d+)$/, (_, n) => 'P-' + n.padStart(3, '0'));
+
+            document.getElementById('result-card').style.display = 'none';
+            document.getElementById('search-error').style.display = 'none';
+
+            try {
+                const res = await fetch(`${API}/person/${pid}`);
+                const data = await res.json();
+
+                if (!data.found) {
+                    document.getElementById('search-error').style.display = 'block';
+                    return;
+                }
+
+                const c = getColor(pid);
+                document.getElementById('res-avatar').textContent = pid.replace('P-', 'P');
+                document.getElementById('res-avatar').style.background = c.bg;
+                document.getElementById('res-avatar').style.color = c.text;
+                document.getElementById('res-name').textContent = pid;
+                document.getElementById('res-sub').textContent = `First seen ${data.detections[data.detections.length - 1].timestamp} · Last seen ${data.detections[0].timestamp}`;
+                document.getElementById('res-count').textContent = data.total_appearances;
+
+                document.getElementById('res-rows').innerHTML = data.detections.map((d, i) => `
+        <tr>
+          <td style="color:#aaa; font-size:12px;">${i + 1}</td>
+          <td><span class="cam-tag">${d.camera}</span></td>
+          <td>
+            <div class="conf-wrap">
+              <span class="conf-text">${Math.round(d.confidence * 100)}%</span>
+              <div class="conf-bar"><div class="conf-fill" style="width:${d.confidence * 100}%"></div></div>
+            </div>
+          </td>
+          <td style="color:#555;">${d.timestamp}</td>
+        </tr>
+      `).join('');
+
+                document.getElementById('result-card').style.display = 'block';
+            } catch (e) {
+                document.getElementById('search-error').style.display = 'block';
+                document.getElementById('search-error').textContent = 'Could not connect to API. Make sure uvicorn is running.';
+            }
+        }
+
+        async function loadHistory() {
+            const card = document.getElementById('history-card');
+            try {
+                const res = await fetch(`${API}/all`);
+                const data = await res.json();
+                const ids = data.tracked_persons;
+                let all = [];
+
+                for (const id of ids) {
+                    const r = await fetch(`${API}/person/${id}`);
+                    const d = await r.json();
+                    all = all.concat(d.detections);
+                }
+
+                all.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+                card.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Person</th><th>Camera</th><th>Confidence</th><th>Date & Time</th></tr></thead>
+            <tbody>${all.map((d, i) => {
+                    const c = getColor(d.person_id);
+                    return `<tr>
+                <td style="color:#aaa; font-size:12px;">${i + 1}</td>
+                <td><span style="background:${c.bg}; color:${c.text}; padding:2px 10px; border-radius:20px; font-size:12px; font-weight:500;">${d.person_id}</span></td>
+                <td><span class="cam-tag">${d.camera}</span></td>
+                <td>
+                  <div class="conf-wrap">
+                    <span class="conf-text">${Math.round(d.confidence * 100)}%</span>
+                    <div class="conf-bar"><div class="conf-fill" style="width:${d.confidence * 100}%"></div></div>
+                  </div>
+                </td>
+                <td style="color:#555;">${d.timestamp}</td>
+              </tr>`;
+                }).join('')}</tbody>
+          </table>
+        </div>
+      `;
+            } catch (e) {
+                card.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-title">Cannot connect to API</div><div class="empty-sub">Make sure uvicorn api:app --reload is running</div></div>`;
+            }
+        }
+
+        document.getElementById('search-input').addEventListener('keydown', e => {
+            if (e.key === 'Enter') searchPerson();
+        });
+
+        loadOverview();
+    </script>
+</body>
+
+</html>
